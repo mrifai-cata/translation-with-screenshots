@@ -1,0 +1,17 @@
+{
+  "name": "translation-screenshots",
+  "version": "0.1.0",
+  "description": "Locates Localazy translation keys in a target frontend codebase, screenshots their rendered UI location with a red box, and reports key/component/screenshot mappings for translation QA.",
+  "private": true,
+  "scripts": {
+    "start": "node bin/run.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "nanoid": "^3.3.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.47.0"
+  }
+}

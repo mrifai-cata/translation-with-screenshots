@@ -1,0 +1,7 @@
+screenshots/
+node_modules/
+logs/
+docs/keys/
+.code-review-graph/
+.env
+starth.sh
