@@ -1,0 +1,97 @@
+.gitignore
+  s_4371087f4859f3::t_c3dcab9fe80314 1-7
+README.md
+  s_2c53e3d20a33b3::t_52cde0e2ec6b23 1-79
+docs/plans/PLAN.md
+  s_2c53e3d20a33b3::t_c709b69ef189f3 1-27
+docs/prompts/LOCALAZY_SCREENSHOT_PROMPT.md
+  s_9aa54a6be94a71::t_32114d06b5752a 1-37
+docs/prompts/prompt-localazy-key-screenshot-tool.md
+  s_2c53e3d20a33b3::t_91119f819ea96e 1-52
+docs/prompts/prompt-translation-key-locator.md
+  s_9aa54a6be94a71::t_92cc246982405c 1-50
+docs/summaries/screenshot-summary-done-20260811-130308.md
+  s_1a1ec9514ac3d7::t_bf7a600b662784 1-45
+docs/summaries/screenshot-summary-done-20260811-131303.md
+  s_1a1ec9514ac3d7::t_cb9a3ba4a3c34e 1-45
+docs/summaries/screenshot-summary-missing-20260811-130308.md
+  s_1a1ec9514ac3d7::t_6a5841bace2de5 1-91
+docs/summaries/screenshot-summary-missing-20260811-131303.md
+  s_1a1ec9514ac3d7::t_714bb556bf8fb5 1-91
+package-lock.json
+  s_2c53e3d20a33b3::t_d8302b4516f0b7 1-112
+package.json
+  s_2c53e3d20a33b3::t_3ab0823c09215f 1-17
+.env.example
+  s_2c53e3d20a33b3::t_23eb59862ffc42 1-10
+bin/run.js
+  s_2c53e3d20a33b3::t_364f72cdb32ae1 1-143
+bin/screenshot-coverage-summary.js
+  s_2c53e3d20a33b3::t_85771ae10710a2 1-83
+docs/plans/plan-fix-new-kpi-voucher-pack.md
+  s_2c53e3d20a33b3::t_f517f248c664f2 1-39
+docs/plans/plan-fix-no-screenshot.md
+  s_2c53e3d20a33b3::t_4af65e56c605fd 1-37
+docs/prompts/prompt-generate-keys.md
+  s_2c53e3d20a33b3::t_57d4345da99387 1-57
+docs/prompts/prompt-screenshot-coverage-summary.md
+  s_2c53e3d20a33b3::t_c49d2f4ee7f2aa 1-53
+src/browser-shot.js
+  s_2c53e3d20a33b3::t_66770fa24beff5 1-139
+src/config.js
+  s_2c53e3d20a33b3::t_7d0153e98ee28a 1-15
+src/find-usage.js
+  s_2c53e3d20a33b3::t_be0b95105f69e9 1-81
+src/keys-input.js
+  s_2c53e3d20a33b3::t_08eb55e21febc8 1-20
+src/report.js
+  s_2c53e3d20a33b3::t_c74b0a6b36e1d1 1-61
+start.sh
+  s_2c53e3d20a33b3::t_98edb327a27ad4 1-3
+tests/browser-shot.test.js
+  s_2c53e3d20a33b3::t_2f241a7b6ee0fd 1-66
+tests/find-usage.test.js
+  s_2c53e3d20a33b3::t_606e0e339cb388 1-54
+tests/report.test.js
+  s_2c53e3d20a33b3::t_898ede469e713e 1-40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "30a4841a3756c638b9f1b7e11d3ca959d5baa46c",
+  "prompts": {},
+  "sessions": {
+    "s_1a1ec9514ac3d7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ab491022-0d29-4786-9760-52d3fcc928ac",
+        "model": "claude-sonnet-5"
+      },
+      "human_author": "mrifai-cata <muhammad.rifai@trycata.com>"
+    },
+    "s_2c53e3d20a33b3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6d1dc2ee-f3f3-4bd7-b020-371b14ad5e51",
+        "model": "claude-sonnet-5"
+      },
+      "human_author": "mrifai-cata <muhammad.rifai@trycata.com>"
+    },
+    "s_4371087f4859f3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d273a894-65b8-4633-864d-b9504dbfba79",
+        "model": "unknown"
+      },
+      "human_author": "mrifai-cata <muhammad.rifai@trycata.com>"
+    },
+    "s_9aa54a6be94a71": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2f420064-3651-493c-b8c4-3e2c48b32efa",
+        "model": "claude-sonnet-5"
+      },
+      "human_author": "mrifai-cata <muhammad.rifai@trycata.com>"
+    }
+  }
+}
