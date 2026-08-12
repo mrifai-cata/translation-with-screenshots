@@ -1,0 +1,23 @@
+bin/upload-localazy-screenshots.js
+  s_5a05804b81df07::t_474e4cfcc121a0 1-68
+.env.example
+  s_5a05804b81df07::t_c6d5527166019c 11-14
+src/config.js
+  s_5a05804b81df07::t_3c673b6bc79244 12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "9aac894e4af06583d12f07d9c84c00c9ed275a64",
+  "prompts": {},
+  "sessions": {
+    "s_5a05804b81df07": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bd12b2f6-6987-4cf9-97a2-2ad583a3d4bf",
+        "model": "claude-sonnet-5"
+      },
+      "human_author": "mrifai-cata <muhammad.rifai@trycata.com>"
+    }
+  }
+}
