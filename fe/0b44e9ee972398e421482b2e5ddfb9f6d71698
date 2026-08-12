@@ -1,0 +1,19 @@
+docs/superpowers/plans/2026-08-12-localazy-screenshot-upload.md
+  s_5a05804b81df07::t_238ab80321d692 1-641
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "fe0b44e9ee972398e421482b2e5ddfb9f6d71698",
+  "prompts": {},
+  "sessions": {
+    "s_5a05804b81df07": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bd12b2f6-6987-4cf9-97a2-2ad583a3d4bf",
+        "model": "claude-sonnet-5"
+      },
+      "human_author": "mrifai-cata <muhammad.rifai@trycata.com>"
+    }
+  }
+}
