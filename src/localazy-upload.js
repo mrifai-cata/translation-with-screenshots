@@ -43,4 +43,32 @@ function searchUrl(project, key) {
   return `https://localazy.com/p/${project}/source-language?sort=-1&sortBy=key&pageSize=100&search=${encodeURIComponent(key)}`;
 }
 
-module.exports = { launch, interactiveLogin, searchUrl };
+// Finds the single matching key's own page from the search results table.
+// First-pass selector: any link into a key detail page
+// ("/p/<project>/source-language/_<id>"). Q2 confirmed the search always
+// returns exactly one row for an exact key, so .first() is safe.
+async function findKeyPageUrl(page, project, key) {
+  await page.goto(searchUrl(project, key), { waitUntil: 'load' });
+  await page.waitForLoadState('networkidle');
+  const link = page.locator(`a[href*="/p/${project}/source-language/_"]`).first();
+  if ((await link.count()) === 0) return null;
+  const href = await link.getAttribute('href');
+  return href ? new URL(href, 'https://localazy.com').toString() : null;
+}
+
+// Uploads `file` from the key's own Screenshots tab -- attaching it there
+// (instead of the project-wide bulk uploader) scopes the screenshot to
+// this exact key directly, so no OCR link-approval step is needed.
+async function uploadScreenshot(page, { project, key, file }) {
+  const keyUrl = await findKeyPageUrl(page, project, key);
+  if (!keyUrl) return { ok: false, reason: 'key not found in search results' };
+  await page.goto(`${keyUrl}#screenshots`, { waitUntil: 'load' });
+  await page.waitForLoadState('networkidle');
+  const input = page.locator('input[type="file"]').first();
+  if ((await input.count()) === 0) return { ok: false, reason: 'no file input found on screenshots tab' };
+  await input.setInputFiles(file);
+  await page.waitForTimeout(1500); // upload request + thumbnail render
+  return { ok: true };
+}
+
+module.exports = { launch, interactiveLogin, searchUrl, findKeyPageUrl, uploadScreenshot };

@@ -77,3 +77,36 @@ The run also reports **untracked keys**: keys it found used in code
   an app-specific locale-switch call if you need per-locale screenshots.
 
 See `docs/plans/PLAN.md` for the implementation notes.
+
+## Upload screenshots to Localazy
+
+Attaches each allowlisted key's screenshot (from a `--shots` run, see
+above) to that key's own Screenshots tab on Localazy.
+
+```bash
+# one-time: log in via Google SSO in the browser that opens, then reuse the session
+node bin/upload-localazy-screenshots.js --login
+
+# see what would be uploaded, without touching Localazy
+node bin/upload-localazy-screenshots.js --dry-run \
+  --project=backofficev2 --allowlist=/path/to/translation-cata-<date>-done.json
+
+# calibrate against a single key first
+node bin/upload-localazy-screenshots.js --headed --only=<key> \
+  --project=backofficev2 --allowlist=/path/to/translation-cata-<date>-done.json
+
+# full batch
+node bin/upload-localazy-screenshots.js \
+  --project=backofficev2 --allowlist=/path/to/translation-cata-<date>-done.json
+```
+
+- `--summary=<path>` overrides the auto-picked latest
+  `docs/summaries/screenshot-summary-done-*.md` (defaults to the newest one).
+- `--allowlist=<path>` (required) is the reviewed subset to actually upload
+  — typically `translation-cata-<date>-done.json` from the
+  `translation-localazy-docs` repo. Only keys present in both the summary
+  and the allowlist get uploaded.
+- Session is cached in `.localazy-storage-state.json` (gitignored) — rerun
+  `--login` only if it expires.
+- No de-dup: rerunning the same summary/allowlist pair re-uploads and
+  double-attaches. Point `--allowlist` at a new dated file each cycle.

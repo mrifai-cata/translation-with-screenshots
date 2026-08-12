@@ -73,8 +73,37 @@ async function main() {
     return;
   }
 
-  console.error('Live upload not implemented yet (see Tasks 3-4 of the plan).');
-  process.exit(1);
+  if (!fs.existsSync(STORAGE_STATE_PATH)) {
+    console.error('No saved Localazy session. Run: node bin/upload-localazy-screenshots.js --login');
+    process.exit(1);
+  }
+
+  const { launch, uploadScreenshot } = require('../src/localazy-upload');
+  const storageState = JSON.parse(fs.readFileSync(STORAGE_STATE_PATH, 'utf8'));
+  const delay = args.delay ? Number(args.delay) : 800;
+  const browser = await launch({ headed: Boolean(args.headed) });
+  const results = [];
+  try {
+    const context = await browser.newContext({ storageState });
+    const page = await context.newPage();
+    for (const item of items) {
+      const res = await uploadScreenshot(page, { project, key: item.key, file: item.file });
+      results.push({ key: item.key, ...res });
+      console.log(res.ok ? `OK   ${item.key}` : `FAIL ${item.key}: ${res.reason}`);
+      await page.waitForTimeout(delay);
+    }
+    await context.close();
+  } finally {
+    await browser.close();
+  }
+
+  const ts = timestamp();
+  const logsDir = path.join(ROOT, 'logs');
+  fs.mkdirSync(logsDir, { recursive: true });
+  const outPath = path.join(logsDir, `upload-${ts}-summary.json`);
+  fs.writeFileSync(outPath, JSON.stringify({ project, summaryPath, allowlistPath, results }, null, 2));
+  console.log(`\nUploaded: ${results.filter((r) => r.ok).length}/${results.length}`);
+  console.log(`Log: ${outPath}`);
 }
 
 main().catch((err) => {
