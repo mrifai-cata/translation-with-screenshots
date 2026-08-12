@@ -26,6 +26,21 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   const cfg = loadConfig();
 
+  if (args.login) {
+    const { launch, interactiveLogin } = require('../src/localazy-upload');
+    const browser = await launch({ headed: true });
+    try {
+      await interactiveLogin(browser, {
+        loginUrl: 'https://localazy.com/login',
+        storageStatePath: STORAGE_STATE_PATH,
+      });
+      console.log(`Saved session -> ${STORAGE_STATE_PATH}`);
+    } finally {
+      await browser.close();
+    }
+    return;
+  }
+
   const project = args.project || cfg.localazyProject;
   const allowlistPath = args.allowlist ? path.resolve(args.allowlist) : null;
   const summaryPath = args.summary

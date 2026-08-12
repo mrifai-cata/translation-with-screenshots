@@ -6,3 +6,4 @@ docs/keys/
 .env
 starth.sh
 .worktrees/
+.localazy-storage-state.json
