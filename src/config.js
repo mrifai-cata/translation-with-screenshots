@@ -9,6 +9,7 @@ function loadConfig() {
     feHost: env.FE_HOST ? env.FE_HOST.replace(/\/+$/, '') : null,
     username: env.USERNAME || null,
     password: env.PASSWORD || null,
+    localazyProject: env.LOCALAZY_PROJECT || null,
   };
 }
 
