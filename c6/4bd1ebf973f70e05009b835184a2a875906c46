@@ -1,0 +1,70 @@
+docs/summaries/screenshot-summary-done-20260812-094718.md
+  s_fd3641567eb972::t_4703b2eed40239 1-76
+docs/summaries/screenshot-summary-done-20260812-111416.md
+  s_fd3641567eb972::t_c91ff812621d17 1-117
+docs/summaries/screenshot-summary-missing-20260812-125102.md
+  s_fd3641567eb972::t_a76ab21ce502b7 1-7,32-42
+  s_fd3641567eb972::t_c496c95a8ba9c3 8-31
+docs/summaries/screenshot-summary-missing-20260812-094718.md
+  s_fd3641567eb972::t_4703b2eed40239 1-7,28-80
+  s_fd3641567eb972::t_b255e410364e88 8-27
+bin/screenshot-coverage-summary.js
+  s_fd3641567eb972::t_b538fd5138fbe6 54-62
+  s_fd3641567eb972::t_3a44db517ee17a 80
+  s_fd3641567eb972::t_49ca6f76c6ffe0 23-26,29-38
+docs/summaries/screenshot-summary-done-20260812-125102.md
+  s_fd3641567eb972::t_a76ab21ce502b7 1-118
+docs/graph.md
+  s_fd3641567eb972::t_a40138f3be1c22 1-76
+src/keys-input.js
+  s_fd3641567eb972::t_2c278b4e5133b0 14,16-21
+  s_fd3641567eb972::t_bebb63dcd6f4e1 6-8
+docs/summaries/screenshot-summary-done-20260812-104506.md
+  s_fd3641567eb972::t_a766fb54fdf0d7 1-116
+docs/summaries/screenshot-summary-missing-20260812-104506.md
+  s_fd3641567eb972::t_a766fb54fdf0d7 1-7,59-71
+  s_fd3641567eb972::t_11dd036cb03226 8-58
+package.json
+  s_42d473b6bb48bf::t_6f1df1a1c7a2f9 2
+docs/summaries/screenshot-summary-done-20260812-111513.md
+  s_fd3641567eb972::t_410030845d02c4 1-118
+bin/run.js
+  s_fd3641567eb972::t_63faf02c60ac03 96,105
+src/browser-shot.js
+  s_fd3641567eb972::t_22d965cdde5c80 52-54,61-76
+  s_fd3641567eb972::t_26279eab936b94 101-129,137-140
+  s_fd3641567eb972::t_8a76800af518cb 130-135
+  s_fd3641567eb972::t_bf39e350686b3e 136
+  s_fd3641567eb972::t_5cd35d38261e48 187
+  s_fd3641567eb972::t_f585cd18a73963 168,180-186
+  s_fd3641567eb972::t_fdba63ee9ff2cc 142-147
+docs/summaries/screenshot-summary-missing-20260812-111416.md
+  s_fd3641567eb972::t_c91ff812621d17 1-19
+docs/summaries/screenshot-summary-missing-20260812-111513.md
+  s_fd3641567eb972::t_ef555212a50234 8-41
+  s_fd3641567eb972::t_410030845d02c4 1-7,42-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "c64bd1ebf973f70e05009b835184a2a875906c46",
+  "prompts": {},
+  "sessions": {
+    "s_42d473b6bb48bf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1b3f170e-495a-4c3f-acd5-16e9b6fa8748",
+        "model": "claude-sonnet-5"
+      },
+      "human_author": "mrifai-cata <muhammad.rifai@trycata.com>"
+    },
+    "s_fd3641567eb972": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "720b4271-fb16-4d52-be01-e70c86e8a0d7",
+        "model": "claude-sonnet-5"
+      },
+      "human_author": "mrifai-cata <muhammad.rifai@trycata.com>"
+    }
+  }
+}
