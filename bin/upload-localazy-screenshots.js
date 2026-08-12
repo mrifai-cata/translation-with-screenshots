@@ -87,23 +87,34 @@ async function main() {
     const context = await browser.newContext({ storageState });
     const page = await context.newPage();
     for (const item of items) {
-      const res = await uploadScreenshot(page, { project, key: item.key, file: item.file });
+      // Per-item try/catch: a thrown error (network blip, closed page, etc.)
+      // must not abort the whole batch and lose the log for keys already
+      // uploaded -- record it as a failed result and keep going instead.
+      let res;
+      try {
+        res = await uploadScreenshot(page, { project, key: item.key, file: item.file });
+      } catch (err) {
+        res = { ok: false, reason: err.message };
+      }
       results.push({ key: item.key, ...res });
       console.log(res.ok ? `OK   ${item.key}` : `FAIL ${item.key}: ${res.reason}`);
       await page.waitForTimeout(delay);
     }
     await context.close();
   } finally {
+    // Browser close AND log write both happen here so a mid-batch crash
+    // (e.g. context.close() itself throwing) still leaves a durable record
+    // of whatever succeeded -- there's no de-dup, so losing the log means a
+    // rerun would double-upload the keys that already went through.
     await browser.close();
+    const ts = timestamp();
+    const logsDir = path.join(ROOT, 'logs');
+    fs.mkdirSync(logsDir, { recursive: true });
+    const outPath = path.join(logsDir, `upload-${ts}-summary.json`);
+    fs.writeFileSync(outPath, JSON.stringify({ project, summaryPath, allowlistPath, results }, null, 2));
+    console.log(`\nUploaded: ${results.filter((r) => r.ok).length}/${results.length}`);
+    console.log(`Log: ${outPath}`);
   }
-
-  const ts = timestamp();
-  const logsDir = path.join(ROOT, 'logs');
-  fs.mkdirSync(logsDir, { recursive: true });
-  const outPath = path.join(logsDir, `upload-${ts}-summary.json`);
-  fs.writeFileSync(outPath, JSON.stringify({ project, summaryPath, allowlistPath, results }, null, 2));
-  console.log(`\nUploaded: ${results.filter((r) => r.ok).length}/${results.length}`);
-  console.log(`Log: ${outPath}`);
 }
 
 main().catch((err) => {
