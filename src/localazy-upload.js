@@ -50,6 +50,12 @@ function searchUrl(project, key) {
 async function findKeyPageUrl(page, project, key) {
   await page.goto(searchUrl(project, key), { waitUntil: 'load' });
   await page.waitForLoadState('networkidle');
+  // An expired storageState makes every navigation land on /login -- catch
+  // that here so it surfaces as a distinct error instead of masquerading as
+  // "key not found" for every single key.
+  if (/\/login(\/|$)/.test(new URL(page.url()).pathname)) {
+    throw new Error('Localazy session expired — re-run: node bin/upload-localazy-screenshots.js --login');
+  }
   const link = page.locator(`a[href*="/p/${project}/source-language/_"]`).first();
   if ((await link.count()) === 0) return null;
   const href = await link.getAttribute('href');
@@ -64,7 +70,14 @@ async function uploadScreenshot(page, { project, key, file }) {
   if (!keyUrl) return { ok: false, reason: 'key not found in search results' };
   await page.goto(`${keyUrl}#screenshots`, { waitUntil: 'load' });
   await page.waitForLoadState('networkidle');
-  const input = page.locator('input[type="file"]').first();
+  // Prefer an accept="image/*"-style input first -- a screenshot widget's
+  // file input very likely narrows to images, which scopes past unrelated
+  // file inputs elsewhere on the page (project-wide import, avatar, etc).
+  // Still a first-pass guess pending live DOM calibration, not a guarantee.
+  let input = page.locator('input[type="file"][accept*="image"]').first();
+  if ((await input.count()) === 0) {
+    input = page.locator('input[type="file"]').first();
+  }
   if ((await input.count()) === 0) return { ok: false, reason: 'no file input found on screenshots tab' };
   await input.setInputFiles(file);
   await page.waitForTimeout(1500); // upload request + thumbnail render

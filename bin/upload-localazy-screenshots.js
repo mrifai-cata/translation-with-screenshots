@@ -58,6 +58,10 @@ async function main() {
 
   const { items: allItems, skipped, missingFromSummary } = resolveUploadItems({ summaryPath, allowlistPath, root: ROOT });
   const items = args.only ? allItems.filter((i) => i.key === args.only) : allItems;
+  if (args.only && items.length === 0) {
+    console.error(`No item matched --only=${args.only} -- check the key (or the flag has no '=') before running a real batch.`);
+    process.exit(1);
+  }
 
   console.log(`Summary:    ${summaryPath}`);
   console.log(`Allowlist:  ${allowlistPath}`);
@@ -77,6 +81,8 @@ async function main() {
     console.error('No saved Localazy session. Run: node bin/upload-localazy-screenshots.js --login');
     process.exit(1);
   }
+
+  console.log('NOTE: no de-dup check — rerunning the same summary/allowlist will re-upload and double-attach screenshots.');
 
   const { launch, uploadScreenshot } = require('../src/localazy-upload');
   const storageState = JSON.parse(fs.readFileSync(STORAGE_STATE_PATH, 'utf8'));
@@ -106,7 +112,13 @@ async function main() {
     // (e.g. context.close() itself throwing) still leaves a durable record
     // of whatever succeeded -- there's no de-dup, so losing the log means a
     // rerun would double-upload the keys that already went through.
-    await browser.close();
+    // close() itself is wrapped so a throw there can't skip the log write
+    // that follows.
+    try {
+      await browser.close();
+    } catch (err) {
+      console.error(`WARN: browser.close() failed: ${err.message}`);
+    }
     const ts = timestamp();
     const logsDir = path.join(ROOT, 'logs');
     fs.mkdirSync(logsDir, { recursive: true });

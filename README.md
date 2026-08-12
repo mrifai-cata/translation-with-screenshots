@@ -106,6 +106,7 @@ node bin/upload-localazy-screenshots.js \
   — typically `translation-cata-<date>-done.json` from the
   `translation-localazy-docs` repo. Only keys present in both the summary
   and the allowlist get uploaded.
+- `--delay=<ms>` (default 800) — pause between per-key uploads.
 - Session is cached in `.localazy-storage-state.json` (gitignored) — rerun
   `--login` only if it expires.
 - No de-dup: rerunning the same summary/allowlist pair re-uploads and
