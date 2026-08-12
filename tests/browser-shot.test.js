@@ -31,10 +31,11 @@ test('locateText returns the getByText match when found', async () => {
   assert.equal(await loc.count(), 1);
 });
 
-test('locateText returns null when neither text nor label match', async () => {
+test('locateText returns null when neither text, label, nor placeholder match', async () => {
   const page = {
     getByText: () => fakeLocator(0),
     getByLabel: () => fakeLocator(0),
+    getByPlaceholder: () => fakeLocator(0),
   };
   assert.equal(await locateText(page, 'Select all'), null);
 });
