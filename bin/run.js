@@ -93,7 +93,7 @@ async function main() {
       const outDir = path.join(ROOT, 'screenshots', featureNameFromKeysPath(keysPath, viewport));
       try {
         const storageState = login ? await loginAndGetStorageState(browser, feHost, login) : undefined;
-        for (const [key, { text, route }] of Object.entries(keys)) {
+        for (const [key, { text, route, steps, skipAccordionExpand }] of Object.entries(keys)) {
           if (!route) {
             pushLog(`SKIP ${key}: no "route" set in keys input, cannot screenshot.`);
             continue;
@@ -102,7 +102,7 @@ async function main() {
           const tooltipMatch = key.match(/^(.+)_tooltip$/);
           const hoverAnchor = tooltipMatch && keys[tooltipMatch[1]] ? keys[tooltipMatch[1]].text : undefined;
 
-          const res = await captureKey(browser, { feHost, route, text, key, viewport, storageState, outDir, hoverAnchor });
+          const res = await captureKey(browser, { feHost, route, text, key, viewport, storageState, outDir, hoverAnchor, steps, skipAccordionExpand });
           if (res.ok) {
             shots[key] = [{ file: path.relative(ROOT, res.file) }];
             pushLog(`SHOT ${key} -> ${res.file}`);

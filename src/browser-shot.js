@@ -49,15 +49,31 @@ function anchorText(text) {
   return segments.reduce((a, b) => (b.length > a.length ? b : a));
 }
 
-// Some strings (aria-label, etc.) never appear as visible text content —
-// fall back to accessible-name matching before giving up.
+// Some strings (aria-label, input placeholder, etc.) never appear as visible
+// text content — fall back to accessible-name, then placeholder, matching
+// before giving up.
 async function locateText(page, text) {
   const anchor = anchorText(text);
   if (!anchor) return null;
   const byText = page.getByText(anchor, { exact: false }).first();
   if ((await byText.count()) > 0) return byText;
   const byLabel = page.getByLabel(anchor, { exact: false }).first();
-  return (await byLabel.count()) > 0 ? byLabel : null;
+  if ((await byLabel.count()) > 0) return byLabel;
+  const byPlaceholder = page.getByPlaceholder(anchor, { exact: false }).first();
+  return (await byPlaceholder.count()) > 0 ? byPlaceholder : null;
+}
+
+// Radix Accordion.Content unmounts its children when closed (no forceMount),
+// so any string living inside a collapsed section is simply absent from the
+// DOM until its trigger is clicked — not a locator problem. Opens every
+// closed accordion on the page up front so capture sees the full form.
+async function expandAllAccordions(page) {
+  for (let guard = 0; guard < 20; guard++) {
+    const trigger = page.locator('[data-slot="accordion-trigger"][data-state="closed"]').first();
+    if ((await trigger.count()) === 0) break;
+    await trigger.click();
+    await page.waitForTimeout(150); // accordion open animation
+  }
 }
 
 // Radix tooltip triggers have no accessible name/testid — the icon sits near
@@ -82,7 +98,53 @@ async function locateHoverTrigger(page, labelAnchor) {
   return null;
 }
 
+// Generic pre-capture UI actions, driven from a key's optional "steps"
+// array — reaches content gated behind a toggle, a drawer/dialog opener,
+// or a control a plain text search can't resolve (e.g. a row checkbox).
+//
+// force: true on every click — a sticky header/toolbar reliably intercepts
+// a plain click at this viewport size on both the toggle switch and the
+// row-checkbox controls (observed live), so Playwright's actionability
+// wait never resolves without it.
+async function runSteps(page, steps) {
+  for (const step of steps || []) {
+    let target;
+    if (step.selector) {
+      target = page.locator(step.selector).first();
+      if ((await target.count()) === 0) continue;
+    } else if (step.action === 'toggle') {
+      // The Switch is rendered immediately before its label in the JSX, so
+      // it's reliably the nearest [role=switch] preceding the label text
+      // in document order — an ancestor-then-first() search instead picks
+      // up an unrelated earlier switch sharing a grid ancestor.
+      target = page
+        .getByText(anchorText(step.text), { exact: false })
+        .first()
+        .locator('xpath=preceding::*[@role="switch"][1]');
+      if ((await target.count()) === 0) continue;
+    } else {
+      target = await locateText(page, step.text);
+      if (!target) continue;
+    }
+    await target.scrollIntoViewIfNeeded().catch(() => {});
+    if (step.action === 'fill') {
+      await target.fill(step.value);
+    } else {
+      for (let i = 0; i < (step.times || 1); i++) {
+        await target.click({ force: true });
+      }
+    }
+    await page.waitForTimeout(step.wait ?? 300);
+  }
+}
+
 async function drawRedBox(page, loc) {
+  // boundingBox() is relative to the current scroll position, not the
+  // document -- on a page where the target rendered below/above the fold
+  // (e.g. the last accordion section, or the bottom of a long edit-locked
+  // view), the box lands off-screen and the non-fullPage screenshot below
+  // just shows whatever's currently in the viewport, with no red mark on it.
+  await loc.scrollIntoViewIfNeeded().catch(() => {});
   const box = await loc.boundingBox();
   if (!box) return false;
   await page.evaluate((b) => {
@@ -103,7 +165,7 @@ async function drawRedBox(page, loc) {
 
 // Navigates to `route`, finds the element rendering `text`, boxes it in red,
 // screenshots the page. Returns { ok, file } or { ok: false, reason }.
-async function captureKey(browser, { feHost, route, text, key, viewport, storageState, outDir, suffix, hoverAnchor }) {
+async function captureKey(browser, { feHost, route, text, key, viewport, storageState, outDir, suffix, hoverAnchor, steps, skipAccordionExpand }) {
   const context = await browser.newContext({
     viewport: viewport || { width: 1280, height: 800 },
     storageState,
@@ -115,6 +177,14 @@ async function captureKey(browser, { feHost, route, text, key, viewport, storage
     // finishes, so an immediate text search after domcontentloaded misses it.
     await page.goto(`${feHost}${route}`, { waitUntil: 'load' });
     await page.waitForLoadState('networkidle');
+    // Opt-out escape hatch: on /promotions/voucher/create, expanding this
+    // page's own (unrelated) accordions leaves the Available-For-Voucher-Pack
+    // switch's onCheckedChange no longer firing on click -- reproduced with a
+    // raw dispatchEvent and keyboard Space, so it's a real render-cascade
+    // side effect of that page, not a locator problem. Keys whose target
+    // isn't behind an accordion should skip the expand instead of eating it.
+    if (!skipAccordionExpand) await expandAllAccordions(page);
+    await runSteps(page, steps);
     if (hoverAnchor) {
       const trigger = await locateHoverTrigger(page, hoverAnchor);
       if (trigger) {

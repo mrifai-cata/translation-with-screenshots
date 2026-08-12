@@ -20,12 +20,22 @@ function timestamp(d = new Date()) {
   return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
 }
 
-// Picks the newest run-<id>-summary.json under logs/ when --run isn't given.
-function latestRunJsonPath(logsDir) {
+// Merges rows from every run-<id>-summary.json under logs/, oldest first, so
+// a later incremental rerun (e.g. only the keys a previous run missed)
+// overrides that key's row without losing keys the rerun didn't touch.
+function mergeAllRuns(logsDir) {
   const files = fs.readdirSync(logsDir).filter((f) => /^run-.+-summary\.json$/.test(f));
   if (!files.length) throw new Error(`No run-*-summary.json files found in ${logsDir}`);
-  files.sort((a, b) => fs.statSync(path.join(logsDir, b)).mtimeMs - fs.statSync(path.join(logsDir, a)).mtimeMs);
-  return path.join(logsDir, files[0]);
+  files.sort((a, b) => fs.statSync(path.join(logsDir, a)).mtimeMs - fs.statSync(path.join(logsDir, b)).mtimeMs);
+  const rowByKey = new Map();
+  const runIds = [];
+  for (const f of files) {
+    const runId = f.replace(/^run-/, '').replace(/-summary\.json$/, '');
+    runIds.push(runId);
+    const { rows } = JSON.parse(fs.readFileSync(path.join(logsDir, f), 'utf8'));
+    for (const r of rows) rowByKey.set(r.key, r);
+  }
+  return { rowByKey, runIds };
 }
 
 function table(rows) {
@@ -39,13 +49,17 @@ function main() {
   const args = parseArgs(process.argv.slice(2));
   const keysPath = args.keys ? path.resolve(args.keys) : path.join(ROOT, 'docs/prompts/sample-keys.json');
   const logsDir = path.join(ROOT, 'logs');
-  const runJsonPath = args.run
-    ? path.join(logsDir, `run-${args.run}-summary.json`)
-    : latestRunJsonPath(logsDir);
 
   const keys = loadKeys(keysPath);
-  const { rows } = JSON.parse(fs.readFileSync(runJsonPath, 'utf8'));
-  const rowByKey = new Map(rows.map((r) => [r.key, r]));
+  let rowByKey, runIds;
+  if (args.run) {
+    const runJsonPath = path.join(logsDir, `run-${args.run}-summary.json`);
+    const { rows } = JSON.parse(fs.readFileSync(runJsonPath, 'utf8'));
+    rowByKey = new Map(rows.map((r) => [r.key, r]));
+    runIds = [args.run];
+  } else {
+    ({ rowByKey, runIds } = mergeAllRuns(logsDir));
+  }
 
   const done = [];
   const missing = [];
@@ -57,14 +71,13 @@ function main() {
     else missing.push({ ...entry, shot: '-' });
   }
 
-  const runId = path.basename(runJsonPath).replace(/^run-/, '').replace(/-summary\.json$/, '');
   const ts = timestamp();
   const relKeysPath = path.relative(ROOT, keysPath);
 
   const header = (label, count) =>
     `# Screenshot Coverage — ${label}\n\n` +
     `- Keys file: \`${relKeysPath}\`\n` +
-    `- Run: \`${runId}\`\n` +
+    `- Runs: ${runIds.map((r) => `\`${r}\``).join(', ')}\n` +
     `- Count: ${count}\n` +
     `- Generated: ${ts}\n\n`;
 

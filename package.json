@@ -1,5 +1,5 @@
 {
-  "name": "translation-screenshots",
+  "name": "app-test-translation-screenshots",
   "version": "0.1.0",
   "description": "Locates Localazy translation keys in a target frontend codebase, screenshots their rendered UI location with a red box, and reports key/component/screenshot mappings for translation QA.",
   "private": true,
