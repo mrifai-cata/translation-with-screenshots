@@ -1,0 +1,22 @@
+src/localazy-keys.js
+  s_5a05804b81df07::t_c4e5aafbe1afc7 23-25,33-35
+tests/localazy-keys.test.js
+  s_5a05804b81df07::t_d9881d3bfaed27 40-44,47-58
+  s_5a05804b81df07::t_45a4e2ecbc6ace 45-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "b8fc9c0e5b5382b2f737047604f653a297ea1dda",
+  "prompts": {},
+  "sessions": {
+    "s_5a05804b81df07": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bd12b2f6-6987-4cf9-97a2-2ad583a3d4bf",
+        "model": "claude-sonnet-5"
+      },
+      "human_author": "mrifai-cata <muhammad.rifai@trycata.com>"
+    }
+  }
+}
