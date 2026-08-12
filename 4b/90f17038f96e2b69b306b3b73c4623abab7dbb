@@ -1,0 +1,19 @@
+README.md
+  s_5a05804b81df07::t_6ee356f701e083 114-131
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "4b90f17038f96e2b69b306b3b73c4623abab7dbb",
+  "prompts": {},
+  "sessions": {
+    "s_5a05804b81df07": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bd12b2f6-6987-4cf9-97a2-2ad583a3d4bf",
+        "model": "claude-sonnet-5"
+      },
+      "human_author": "mrifai-cata <muhammad.rifai@trycata.com>"
+    }
+  }
+}
