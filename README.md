@@ -111,3 +111,21 @@ node bin/upload-localazy-screenshots.js \
   `--login` only if it expires.
 - No de-dup: rerunning the same summary/allowlist pair re-uploads and
   double-attaches. Point `--allowlist` at a new dated file each cycle.
+
+### Current batch (2026-08-12, feat-voucher-pack)
+
+```bash
+node bin/upload-localazy-screenshots.js --login
+
+node bin/upload-localazy-screenshots.js --dry-run \
+  --project=backofficev2 \
+  --allowlist=/home/riefive/Documents/samba-technologies/works/translation-localazy-docs/translation-cata-20260812-done.json
+
+node bin/upload-localazy-screenshots.js --headed --only=voucher_pack_drawer_subtitle \
+  --project=backofficev2 \
+  --allowlist=/home/riefive/Documents/samba-technologies/works/translation-localazy-docs/translation-cata-20260812-done.json
+
+node bin/upload-localazy-screenshots.js \
+  --project=backofficev2 \
+  --allowlist=/home/riefive/Documents/samba-technologies/works/translation-localazy-docs/translation-cata-20260812-done.json
+```
