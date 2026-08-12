@@ -5,3 +5,4 @@ docs/keys/
 .code-review-graph/
 .env
 starth.sh
+.worktrees/
