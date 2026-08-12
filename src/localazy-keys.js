@@ -20,6 +20,9 @@ function latestSummaryDone(summariesDir) {
 // line until a non-table line or EOF. We control this format (we generate
 // it), so a fixed-position parse is safe here -- unlike hand-written docs,
 // there's no header-row-looks-like-a-data-row ambiguity to guard against.
+// Note: the generator escapes literal pipes as \| in cell content. We
+// temporarily replace escaped pipes with a placeholder before splitting
+// on the delimiter to avoid splitting inside escaped sequences.
 function parseSummaryDone(mdPath) {
   const lines = fs.readFileSync(mdPath, 'utf8').split('\n');
   const headerIdx = lines.findIndex((l) => l.trim() === '| key | value | screenshot path |');
@@ -27,7 +30,9 @@ function parseSummaryDone(mdPath) {
   const rows = [];
   for (const line of lines.slice(headerIdx + 2)) {
     if (!line.trim().startsWith('|')) break;
-    const cells = line.split('|').slice(1, -1).map((c) => c.trim());
+    // Replace escaped pipes with a placeholder to avoid splitting them
+    const safeLine = line.replace(/\\\|/g, '\x00');
+    const cells = safeLine.split('|').slice(1, -1).map((c) => c.trim().replace(/\x00/g, '|'));
     if (cells.length !== 3) continue;
     const [key, value, shot] = cells;
     rows.push({ key, value, shot });

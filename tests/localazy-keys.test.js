@@ -37,6 +37,25 @@ test('parseSummaryDone reads key/value/shot rows, skipping header and separator'
   assert.equal(rows[2].shot, '(no screenshot)');
 });
 
+test('parseSummaryDone unescapes \\| in cell values', () => {
+  const dir = tmpDir();
+  const mdPath = path.join(dir, 'screenshot-summary-done-20260812-125102.md');
+  const mdWithEscapedPipe = `# Screenshot Coverage — Done
+
+- Generated: 20260812-125102
+
+| key | value | screenshot path |
+|---|---|---|
+| button_choice | Yes \\| No | screenshots/shot-button_choice.png |
+`;
+  fs.writeFileSync(mdPath, mdWithEscapedPipe);
+  const rows = parseSummaryDone(mdPath);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].key, 'button_choice');
+  assert.equal(rows[0].value, 'Yes | No');
+  assert.equal(rows[0].shot, 'screenshots/shot-button_choice.png');
+});
+
 test('latestSummaryDone picks the lexicographically-max filename (newest timestamp)', () => {
   const dir = tmpDir();
   fs.writeFileSync(path.join(dir, 'screenshot-summary-done-20260811-130308.md'), SAMPLE_MD);
